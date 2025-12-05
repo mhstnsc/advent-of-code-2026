@@ -46,7 +46,7 @@ abstract class MainBaseTest(day: Int) {
       }
 
   def run(inputFile: List[String]): String
-  def debugln(x: Any) = println(x)
+  def debugln(x: Any): Unit = println(x)
 }
 
 abstract class MainBaseSmall(day: Int) {
@@ -76,10 +76,10 @@ abstract class MainBaseBig(day: Int) {
     val startTime = Instant.now()
     val v         = run(inputFile)
     val endTime   = Instant.now()
-    println(s"${getClass.getSimpleName} big   result [${Duration.between(startTime, endTime).toSeconds}s] = ${v}")
+    println(s"${getClass.getSimpleName} big   result [${Duration.between(startTime, endTime).toSeconds}s] = $v")
   }
 
   def run(inputFile: List[String]): String
 
-  def debugln(x: Any) = {}
+  def debugln(x: Any): Unit = {}
 }

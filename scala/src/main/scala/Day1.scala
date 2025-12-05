@@ -29,7 +29,7 @@ private object Day1Problem1 extends Day1Base {
 
 private object Day1Problem2 extends Day1Base {
   def parseInput(value: List[String]): List[Rotation] = {
-    val re =  "(L|R)([0-9]+)".r
+    val re =  "([LR])([0-9]+)".r
 
     value
       .map {

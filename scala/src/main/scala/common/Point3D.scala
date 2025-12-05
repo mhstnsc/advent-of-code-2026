@@ -33,7 +33,7 @@ case class Point3D(l: Int, c: Int, d: Int) {
     else if (amount == 1 || amount == -3) Point(-point.c, point.l)
     else if (amount == 2 || amount == -2) Point(-point.l, -point.c)
     else if (amount == 3 || amount == -1) Point(point.c, -point.l)
-    else throw new Exception(s"amount not supported ${amount}")
+    else throw new Exception(s"amount not supported $amount")
 
   def translate(dl: Int, dc: Int, dd: Int): Point3D =
     Point3D(l + dl, c + dc, d + dd)
