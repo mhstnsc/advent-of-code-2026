@@ -1,52 +1,99 @@
 import common.InputSyntax.InputSyntax
-import common.{Interval, MainBase}
+import common.{Interval, MainBase, Matrix, Point}
 
-abstract class Day4Base extends MainBase(3) {}
+import scala.annotation.tailrec
+
+abstract class Day4Base extends MainBase(4) {}
 
 private object Day4Problem1 extends Day4Base {
   def parseInput(value: List[String]): List[List[Int]] =
-    value.map(s => s.map(c => c - '0').toList)
+    value.map(
+      s => s.map(
+        c => if(c== '@') 1 else 0
+      ).toList
+    )
 
 
   override def run(inputFile: List[String]): String = {
     val input = parseInput(inputFile)
 
-    val sel = input.map {
-      bank =>
-        val oneMax = bank.dropRight(1).max(Ordering.Int)
-        val oneMaxIndex = bank.indexOf(oneMax)
-        val secondMax = bank.drop(oneMaxIndex+1).max(Ordering.Int)
-        println(oneMax * 10 + secondMax)
-        oneMax * 10 + secondMax
-    }
+    val matrix = Matrix.fromList(input)
+    val neighbours = List(
+      Point(-1,-1),
+      Point(-1,0),
+      Point(-1,1),
+      Point(0,-1),
+      Point(0,1),
+      Point(1,-1),
+      Point(1,0),
+      Point(1,1),
+    )
 
-    sel.sum.toString
+    val r = matrix.mapWithNeighbours(neighbours, {
+      case (v, p, n) =>
+        if (v == 1) {
+          val rollCount =  n.count { case (v, pn) => v == 1}
+          rollCount < 4
+        } else false
+    })
+
+    r.values().count { case (v, p) => v}.toString
   }
 }
 
 private object Day4Problem2 extends Day4Base {
   def parseInput(value: List[String]): List[List[Int]] =
-    value.map(s => s.map(c => c - '0').toList)
+    value.map(
+      s => s.map(
+        c => if(c== '@') 1 else 0
+      ).toList
+    )
 
 
   override def run(inputFile: List[String]): String = {
     val input = parseInput(inputFile)
 
-    case class State(remaining: List[Int], selected: List[Int])
+    val matrix = Matrix.fromList(input)
+    val neighbours = List(
+      Point(-1,-1),
+      Point(-1,0),
+      Point(-1,1),
+      Point(0,-1),
+      Point(0,1),
+      Point(1,-1),
+      Point(1,0),
+      Point(1,1),
+    )
 
-    val sel = input.map {
-      bank =>
-        Range(0, 12).foldLeft(State(bank, Nil)) {
-          case (State(remaining, selected), digitIdx) =>
-            val oneMax = remaining.dropRight(12-digitIdx -1).max(Ordering.Int)
-            val oneMaxIndex = remaining.indexOf(oneMax)
-            val remainingUpdated = remaining.drop(oneMaxIndex+1)
-            val selectedUpdated = selected.appended(oneMax)
-            println(BigInt(selectedUpdated.map(v => v.toString).mkString))
-            State(remainingUpdated, selectedUpdated)
-        }
+    var count : Int = 0
+
+    @tailrec
+    def explore(matrix: Matrix[Int]): Unit = {
+      val newMatrix = matrix.map {
+        case (v, l, c) =>
+          if(v == 1) {
+            val countNeighbours = matrix.neighbours(neighbours, Point(l,c)).count {
+              case (v, _) => v == 1
+            }
+            if(countNeighbours < 4) {
+              count+=1
+              0
+            } else {
+              1
+            }
+          }
+          else {
+            0
+          }
+      }
+
+      if(newMatrix != matrix) {
+        explore(newMatrix)
+      }
     }
 
-    sel.map { v => BigInt(v.selected.map(v => v.toString).mkString)}.sum.toString
+    explore(matrix)
+
+    count.toString
   }
 }

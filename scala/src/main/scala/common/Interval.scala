@@ -16,10 +16,22 @@ object Interval {
   implicit val orderingRange: Ordering[Interval] = (x: Interval, y: Interval) =>
     if (x.end - 1L < y.start)
       -1
+    else if(x.start < y.start) {
+      -1
+    }
+    else if(x.start == y.start)
+      if(x.end < y.end) -1 else if (x.end == y.end) 0 else 1
     else 1
 }
 
 object RangeSyntax {
+
+//  implicit val ord: Ordering[Interval] = Ordering[Interval] {
+//    def compare(x: Interval, y: Interval): Int = {
+//      Ordering[Long].compare(x.start, y.start)
+//    }
+//  }
+
   implicit class RangeOps(a: Interval) {
     def intersect(b: Interval): Option[Interval] =
       if (a.start <= b.start) {
@@ -46,9 +58,12 @@ object RangeSyntax {
       }.getOrElse(Vector(a, b).sorted)
     }
 
-    def union(r: Vector[Interval]): Vector[Interval] =
-      r.sorted.foldLeft(Vector.empty[Interval]) { case (acc, v) =>
+    // integrate an interval into a vector
+    def union(r: Vector[Interval]): Vector[Interval] = {
+      val sortedR = r.appended(a).sorted(Interval.orderingRange)
+      sortedR.foldLeft(Vector.empty[Interval]) { case (acc, v) =>
         acc.dropRight(1) ++ acc.lastOption.map(_.union(v)).getOrElse(Vector(v))
       }
+    }
   }
 }

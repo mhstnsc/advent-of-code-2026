@@ -39,7 +39,7 @@ case class Matrix[T](data: Vector[Vector[T]]) {
     for { i <- 0 until numLines() } yield data(i)(c)
   }.toVector
 
-  def map(f: (T, Int, Int) => T): Matrix[T] =
+  def map[R](f: (T, Int, Int) => R): Matrix[R] =
     Matrix(
       data.zipWithIndex.map { case (line, lineIdx) =>
         line.zipWithIndex.map { case (v, colIdx) =>
@@ -49,11 +49,11 @@ case class Matrix[T](data: Vector[Vector[T]]) {
     )
 
   def values(): Iterable[(T, Point)] =
-    data.zipWithIndex.map { case (line, lineIdx) =>
+    data.zipWithIndex.flatMap { case (line, lineIdx) =>
       line.zipWithIndex.map { case (v, colIdx) =>
         (v, Point(lineIdx, colIdx))
       }
-    }.flatten
+    }
 
   def find(f: T => Boolean): Vector[Point] =
     data.zipWithIndex.flatMap { case (line, lineIdx) =>
@@ -75,6 +75,29 @@ case class Matrix[T](data: Vector[Vector[T]]) {
   def mapColumns(f: (Vector[T], Int) => Vector[T]): Matrix[T] =
     transpose().mapLines(f).transpose()
 
+  def neighbours(
+      neighboursRel: List[Point],
+      p: Point
+  ): List[(T, Point)] = {
+    val neighbourPos = neighboursRel
+      .map(tp => p.translate(tp))
+      .filter(p => isInside(p))
+    val neighbourValues = neighbourPos.map(np => (get(np), np))
+    neighbourValues
+  }
+
+  def mapWithNeighbours[R](
+      neighboursRel: List[Point],
+      mf: (T, Point, List[(T, Point)]) => R
+  ): Matrix[R] =
+    this.map { case (v, l, c) =>
+      val neighbourValues = neighbours(neighboursRel, Point(l, c))
+      mf(v, Point(l, c), neighbourValues)
+    }
+
+  def get(p: Point): T =
+    data(p.l)(p.c)
+
   def slice1D(l: Int, c: Int, stepL: Int, stepC: Int): Vector[T] =
     if (l < 0 || l >= numLines() || c < 0 || c >= numCols()) {
       Vector.empty
@@ -82,13 +105,10 @@ case class Matrix[T](data: Vector[Vector[T]]) {
       slice1D(l + stepL, c + stepC, stepL, stepC).prepended(data(l)(c))
     }
 
-  def slice2D(from: Point, until: Point): Matrix[T] = {
+  def slice2D(from: Point, until: Point): Matrix[T] =
     Matrix(
-      data.slice(from.l, until.l).map(
-        l => l.slice(from.c, until.c)
-      )
+      data.slice(from.l, until.l).map(l => l.slice(from.c, until.c))
     )
-  }
 
   def transpose(): Matrix[T] =
     new Matrix({
@@ -194,14 +214,17 @@ object Matrix {
     )
 
   def fromPoints[T](points: Iterable[Point], emptyValue: T, filledValue: T): Matrix[T] = {
-    val minL = points.map(_.l).min
-    val minC = points.map(_.c).min
+    val minL     = points.map(_.l).min
+    val minC     = points.map(_.c).min
     val numLines = points.map(_.l).max - minL + 1
-    val numCols = points.map(_.c).max - minC + 1
+    val numCols  = points.map(_.c).max - minC + 1
 
-    points.foldLeft(Matrix.filled(numLines, numCols, emptyValue)) {
-      case (acc, p) => acc.updated(p.l - minL, p.c - minC, filledValue)
+    points.foldLeft(Matrix.filled(numLines, numCols, emptyValue)) { case (acc, p) =>
+      acc.updated(p.l - minL, p.c - minC, filledValue)
     }
   }
+
+  def fromList[T](data: List[List[T]]): Matrix[T] =
+    Matrix(data.map(_.toVector).toVector)
 
 }

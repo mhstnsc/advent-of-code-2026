@@ -1,5 +1,4 @@
-import common.InputSyntax.InputSyntax
-import common.{Interval, MainBase}
+import common.MainBase
 
 abstract class Day3Base extends MainBase(3) {}
 
@@ -42,7 +41,6 @@ private object Day3Problem2 extends Day3Base {
             val oneMaxIndex = remaining.indexOf(oneMax)
             val remainingUpdated = remaining.drop(oneMaxIndex+1)
             val selectedUpdated = selected.appended(oneMax)
-            println(BigInt(selectedUpdated.map(v => v.toString).mkString))
             State(remainingUpdated, selectedUpdated)
         }
     }
