@@ -47,5 +47,5 @@ case class Point3D(l: Int, c: Int, d: Int) {
 }
 
 object Point3D {
-  val zero = Point3D(0,0,0)
+  val zero: Point3D = Point3D(0, 0, 0)
 }

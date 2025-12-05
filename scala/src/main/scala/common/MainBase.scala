@@ -62,7 +62,7 @@ abstract class MainBaseSmall(day: Int) {
 
   def run(inputFile: List[String]): String
 
-  def debugln(x: Any) = println(x)
+  def debugln(x: Any): Unit = println(x)
 }
 
 abstract class MainBaseBig(day: Int) {
