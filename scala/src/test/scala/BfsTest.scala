@@ -19,6 +19,6 @@ class BfsTest extends AnyFlatSpec with Matchers {
       v => graph(v)
     )
 
-    r shouldBe (List(0, 1, 3, 2, 4, 10))
+    r shouldBe List(0, 1, 3, 2, 4, 10)
   }
 }

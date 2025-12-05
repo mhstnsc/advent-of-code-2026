@@ -7,6 +7,6 @@ case class Point(l: Int, c: Int) {
   def manhattan(p: Point): Int =
     math.abs(p.l - l) + math.abs(p.c - c)
 
-  def translate(p: Point) =
+  def translate(p: Point): Point =
     Point(l + p.l, c + p.c)
 }

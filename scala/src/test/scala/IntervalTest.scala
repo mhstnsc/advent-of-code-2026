@@ -5,49 +5,49 @@ import org.scalatest.matchers.should.Matchers
 
 class IntervalTest extends AnyFlatSpec with Matchers {
   it should "end property" in {
-    Interval(1, 4).end shouldBe (5)
+    Interval(1, 4).end shouldBe 5
   }
 
   it should "isEmpty & nonEmpty" in {
-    Interval(1, 4).isEmpty shouldBe (false)
-    Interval(1, 0).isEmpty shouldBe (true)
-    Interval(1, 4).nonEmpty shouldBe (true)
-    Interval(1, 0).nonEmpty shouldBe (false)
+    Interval(1, 4).isEmpty shouldBe false
+    Interval(1, 0).isEmpty shouldBe true
+    Interval(1, 4).nonEmpty shouldBe true
+    Interval(1, 0).nonEmpty shouldBe false
   }
 
   it should "sorting - non overlapping" in {
     val a = Interval(1, 4)
     val b = Interval(5, 10)
-    List(a, b).sorted(Interval.orderingRange) shouldBe (List(a, b))
-    List(b, a).sorted(Interval.orderingRange) shouldBe (List(a, b))
+    List(a, b).sorted(Interval.orderingRange) shouldBe List(a, b)
+    List(b, a).sorted(Interval.orderingRange) shouldBe List(a, b)
   }
 
   it should "sorting - overlapping" in {
     val a = Interval(1, 4)
     val b = Interval(2, 10)
-    List(a, b).sorted(Interval.orderingRange) shouldBe (List(a, b))
-    List(b, a).sorted(Interval.orderingRange) shouldBe (List(a, b))
+    List(a, b).sorted(Interval.orderingRange) shouldBe List(a, b)
+    List(b, a).sorted(Interval.orderingRange) shouldBe List(a, b)
   }
 
   it should "sorting - included" in {
     val a = Interval(1, 100)
     val b = Interval(2, 10)
-    List(a, b).sorted(Interval.orderingRange) shouldBe (List(a, b))
-    List(b, a).sorted(Interval.orderingRange) shouldBe (List(a, b))
+    List(a, b).sorted(Interval.orderingRange) shouldBe List(a, b)
+    List(b, a).sorted(Interval.orderingRange) shouldBe List(a, b)
   }
 
   it should "sorting - same start" in {
     val a = Interval(1, 10)
     val b = Interval(1, 100)
-    List(a, b).sorted(Interval.orderingRange) shouldBe (List(a, b))
-    List(b, a).sorted(Interval.orderingRange) shouldBe (List(a, b))
+    List(a, b).sorted(Interval.orderingRange) shouldBe List(a, b)
+    List(b, a).sorted(Interval.orderingRange) shouldBe List(a, b)
   }
 
   it should "sorting - same end" in {
     val a = Interval(1, 100)
     val b = Interval(2, 99)
-    List(a, b).sorted(Interval.orderingRange) shouldBe (List(a, b))
-    List(b, a).sorted(Interval.orderingRange) shouldBe (List(a, b))
+    List(a, b).sorted(Interval.orderingRange) shouldBe List(a, b)
+    List(b, a).sorted(Interval.orderingRange) shouldBe List(a, b)
   }
 
   it should "intersect - interval" in {

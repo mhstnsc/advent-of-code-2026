@@ -9,7 +9,7 @@ case class Interval(start: Long, length: Long) {
 
   require(length >= 0)
 
-  override def toString: String = s"[${start}, $end)"
+  override def toString: String = s"[$start, $end)"
 }
 
 object Interval {

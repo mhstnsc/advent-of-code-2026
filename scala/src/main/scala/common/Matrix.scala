@@ -29,8 +29,8 @@ package common
  */
 case class Matrix[T](data: Vector[Vector[T]]) {
 
-  def numLines() = data.size
-  def numCols()  = Option.when(data.nonEmpty)(data(0).size).getOrElse(0)
+  def numLines(): Int = data.size
+  def numCols(): Int  = Option.when(data.nonEmpty)(data(0).size).getOrElse(0)
 
   def isInside(p: Point): Boolean =
     p.l >= 0 && p.l < numLines() && p.c >= 0 && p.c < numCols()
@@ -146,7 +146,7 @@ case class Matrix[T](data: Vector[Vector[T]]) {
       from.l + matrix.numLines(),
       from.c + matrix.numCols()
     )
-    require(from.l + matrix.numLines() <= numLines(), s"from: ${from} ${matrix.numLines()} ${numLines()}")
+    require(from.l + matrix.numLines() <= numLines(), s"from: $from ${matrix.numLines()} ${numLines()}")
     require(from.c + matrix.numCols() <= numCols())
     Matrix(
       data.slice(0, from.l) ++
