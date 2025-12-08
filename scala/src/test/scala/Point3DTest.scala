@@ -1,7 +1,7 @@
 import common.Point3D
 import org.scalatest.funsuite.AnyFunSuite
 import org.scalatest.matchers.should.Matchers
-class Point3D extends AnyFunSuite with Matchers {
+class Point3DTest extends AnyFunSuite with Matchers {
 
   test("rotateAroundPoint") {
 

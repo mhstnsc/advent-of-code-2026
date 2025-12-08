@@ -4,13 +4,13 @@ import common.{Point, Rectangle}
 
 class AsciiRenderer(width: Int, height: Int) {
 
-  private var lastPointOfInterest: Point = Point(height / 2, width / 2)
+  private var lastPointOfInterest: Point[Int] = Point(height / 2, width / 2)
   private var region                     = Rectangle(Point(0, 0), Point(height, width))
 
-  def drawFrame(frameContents: String, pointOfInterest: Point): Unit =
+  def drawFrame(frameContents: String, pointOfInterest: Point[Int]): Unit =
     drawFrame(frameContents.split("\n"), pointOfInterest)
 
-  def drawFrame(frameContents: Seq[String], pointOfInterest: Point): Unit = {
+  def drawFrame(frameContents: Seq[String], pointOfInterest: Point[Int]): Unit = {
     if (!region.contains(pointOfInterest)) {
       val increment = computeRegionTranslate(pointOfInterest)
       val newRegion = Rectangle(region.topLeft.translate(increment), region.bottomRight.translate(increment))
@@ -25,6 +25,6 @@ class AsciiRenderer(width: Int, height: Int) {
       .foreach(v => println(v))
   }
 
-  private def computeRegionTranslate(point: Point): Point =
+  private def computeRegionTranslate(point: Point[Int]): Point[Int] =
     ???
 }

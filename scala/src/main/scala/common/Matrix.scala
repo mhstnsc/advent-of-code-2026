@@ -1,5 +1,7 @@
 package common
 
+import scala.math.Numeric.Implicits.infixNumericOps
+
 /**
  * Swiss army knife Matrix
  *
@@ -32,7 +34,7 @@ case class Matrix[T](data: Vector[Vector[T]]) {
   def numLines(): Int = data.size
   def numCols(): Int  = Option.when(data.nonEmpty)(data(0).size).getOrElse(0)
 
-  def isInside(p: Point): Boolean =
+  def isInside(p: Point[Int]): Boolean =
     p.l >= 0 && p.l < numLines() && p.c >= 0 && p.c < numCols()
 
   def column(c: Int): Vector[T] = {
@@ -48,14 +50,14 @@ case class Matrix[T](data: Vector[Vector[T]]) {
       }
     )
 
-  def values(): Iterable[(T, Point)] =
+  def values(): Iterable[(T, Point[Int])] =
     data.zipWithIndex.flatMap { case (line, lineIdx) =>
       line.zipWithIndex.map { case (v, colIdx) =>
         (v, Point(lineIdx, colIdx))
       }
     }
 
-  def find(f: T => Boolean): Vector[Point] =
+  def find(f: T => Boolean): Vector[Point[Int]] =
     data.zipWithIndex.flatMap { case (line, lineIdx) =>
       line.zipWithIndex.flatMap { case (v, colIdx) =>
         val r = if (f(v)) Some(Point(lineIdx, colIdx)) else None
@@ -76,9 +78,9 @@ case class Matrix[T](data: Vector[Vector[T]]) {
     transpose().mapLines(f).transpose()
 
   def neighbours(
-      neighboursRel: List[Point],
-      p: Point
-  ): List[(T, Point)] = {
+      neighboursRel: List[Point[Int]],
+      p: Point[Int]
+  ): List[(T, Point[Int])] = {
     val neighbourPos = neighboursRel
       .map(tp => p.translate(tp))
       .filter(p => isInside(p))
@@ -87,15 +89,15 @@ case class Matrix[T](data: Vector[Vector[T]]) {
   }
 
   def mapWithNeighbours[R](
-      neighboursRel: List[Point],
-      mf: (T, Point, List[(T, Point)]) => R
+      neighboursRel: List[Point[Int]],
+      mf: (T, Point[Int], List[(T, Point[Int])]) => R
   ): Matrix[R] =
     this.map { case (v, l, c) =>
       val neighbourValues = neighbours(neighboursRel, Point(l, c))
       mf(v, Point(l, c), neighbourValues)
     }
 
-  def get(p: Point): T =
+  def get(p: Point[Int]): T =
     data(p.l)(p.c)
 
   def slice1D(l: Int, c: Int, stepL: Int, stepC: Int): Vector[T] =
@@ -105,7 +107,7 @@ case class Matrix[T](data: Vector[Vector[T]]) {
       slice1D(l + stepL, c + stepC, stepL, stepC).prepended(data(l)(c))
     }
 
-  def slice2D(from: Point, until: Point): Matrix[T] =
+  def slice2D(from: Point[Int], until: Point[Int]): Matrix[T] =
     Matrix(
       data.slice(from.l, until.l).map(l => l.slice(from.c, until.c))
     )
@@ -136,12 +138,35 @@ case class Matrix[T](data: Vector[Vector[T]]) {
     }
   }
 
-  def mul(matrix: Matrix[T], f: (T, T) => T): Matrix[T] = ???
-  def sum(matrix: Matrix[T], f: (T, T) => T): Matrix[T] = ???
+  def mul(b: Matrix[T])(implicit num: Numeric[T]): Matrix[T] = {
+    require(numCols() == b.numLines())
+    val bTransposed = b.transpose()
+    val vals = data.zipWithIndex.map {
+      case (l, _) =>
+        bTransposed.data.map {
+          bl => l.zip(bl).foldLeft(num.zero) {
+            case (acc, (a, b)) => acc + a * b
+          }
+        }
+    }
+    Matrix[T](vals)
+  }
+  def sum(b: Matrix[T])(implicit num: Numeric[T]): Matrix[T] = {
+    require(numCols() == b.numCols())
+    require(numLines() == b.numLines())
+
+    val d = data.zip(b.data).map {
+      case (al, bl) =>
+        al.zip(bl).map {
+          case (a,b) => a + b
+        }
+    }
+    Matrix(d)
+  }
 
   def updated(l: Int, c: Int, value: T): Matrix[T] = new Matrix(data.updated(l, data(l).updated(c, value)))
-  def updated(p: Point, value: T): Matrix[T]       = updated(p.l, p.c, value)
-  def updated(from: Point, matrix: Matrix[T]): Matrix[T] = {
+  def updated(p: Point[Int], value: T): Matrix[T]       = updated(p.l, p.c, value)
+  def updated(from: Point[Int], matrix: Matrix[T]): Matrix[T] = {
     val until = Point(
       from.l + matrix.numLines(),
       from.c + matrix.numCols()
@@ -181,7 +206,7 @@ case class Matrix[T](data: Vector[Vector[T]]) {
 
   def mkString(
       sep: String,
-      renderer: (T, Point) => String = (v, _) => v.toString,
+      renderer: (T, Point[Int]) => String = (v, _) => v.toString,
       alignColumns: Boolean = true
   ): String = {
     // find column widths
@@ -205,7 +230,7 @@ object Matrix {
   implicit class IndexingOps[T](matrix: Matrix[T]) {
     def apply(l: Int, c: Int): T = matrix.data(l)(c)
     def apply(l: Int): Vector[T] = matrix.data(l)
-    def apply(p: Point): T       = matrix.data(p.l)(p.c)
+    def apply(p: Point[Int]): T       = matrix.data(p.l)(p.c)
   }
 
   def filled[T](numLines: Int, numCols: Int, default: T): Matrix[T] =
@@ -213,7 +238,7 @@ object Matrix {
       Vector.fill(numLines)(Vector.fill(numCols)(default))
     )
 
-  def fromPoints[T](points: Iterable[Point], emptyValue: T, filledValue: T): Matrix[T] = {
+  def fromPoints[T](points: Iterable[Point[Int]], emptyValue: T, filledValue: T): Matrix[T] = {
     val minL     = points.map(_.l).min
     val minC     = points.map(_.c).min
     val numLines = points.map(_.l).max - minL + 1

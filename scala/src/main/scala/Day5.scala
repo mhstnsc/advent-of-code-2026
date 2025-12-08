@@ -55,10 +55,9 @@ private object Day5Problem2 extends Day5Base {
 
     val fresh = input._1
 
-    val r = fresh.drop(1).foldLeft[Vector[Interval]](Vector(fresh.head)) {
+    val r = fresh.foldLeft[Vector[Interval]](Vector.empty) {
       case (acc, i) =>
-        val r = i.union(acc)
-        r
+        i.union(acc)
     }
 
     r.map(_.length).sum.toString

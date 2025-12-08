@@ -91,4 +91,12 @@ class MatrixTest extends AnyFunSuite with Matchers {
   test("print") {
     println(fixture.mkString(" "))
   }
+
+  test("mul") {
+    Matrix.filled(2,3,2).mul(Matrix.filled(3,2,2)) shouldBe(Matrix.filled(2,2,12))
+  }
+
+  test("sum") {
+    Matrix.filled(2,3,2).sum(Matrix.filled(2,3,2)) shouldBe(Matrix.filled(2,3,4))
+  }
 }
