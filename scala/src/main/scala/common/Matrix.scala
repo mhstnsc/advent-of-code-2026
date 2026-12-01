@@ -138,6 +138,18 @@ case class Matrix[T](data: Vector[Vector[T]]) {
     }
   }
 
+  def flipHorizontal: Matrix[T] = {
+    Matrix(data.map {
+      l => l.reverse
+    })
+  }
+
+  def flipVertical: Matrix[T] = {
+    Matrix(
+      data.reverse
+    )
+  }
+
   def mul(b: Matrix[T])(implicit num: Numeric[T]): Matrix[T] = {
     require(numCols() == b.numLines())
     val bTransposed = b.transpose()
