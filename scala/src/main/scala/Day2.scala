@@ -1,10 +1,11 @@
-import Day2Problem1.pattern
-import common.InputSyntax.InputSyntax
-import common.{Interval, MainBase}
+import common.GroupSyntax.InputSyntax
+import common.MainBase
+
+import scala.annotation.tailrec
 
 abstract class Day2Base extends MainBase(2) {
 
-  val pattern     = "roygbvroygbv".toVector.zipWithIndex
+  val pattern: Vector[(Char, Int)] = "roygbvroygbv".toVector.zipWithIndex
   val patternSize = 6
 
 }
@@ -16,11 +17,11 @@ private object Day2Problem1 extends Day2Base {
   case class Travel(ppos: Int, traveled: Int)
 
   def findNext(nextC: Char, travel: Travel): Travel = {
-    val newppos = pattern.drop(travel.ppos + 1).find { case (c, i) => c == nextC }.get._2
+    val newppos = pattern.drop(travel.ppos + 1).find { case (c, _) => c == nextC }.get._2
 
     val r = Travel(newppos % patternSize, travel.traveled + newppos - travel.ppos)
     println(r.toString)
-    return r
+    r
   }
 
   override def run(inputFile: List[String]): String = {
@@ -40,17 +41,18 @@ private object Day2Problem2 extends Day2Base {
 
   case class Travel(ppos: Int, traveled: Int, remainingInput: Map[Char, Int])
 
-  def exploreAll(travel: Travel): Travel = {
+  @tailrec
+  private def exploreAll(travel: Travel): Travel = {
     val nextTravel = exploreNext(travel)
     if(nextTravel.remainingInput.isEmpty) nextTravel
     else exploreAll(nextTravel)
   }
 
-  def exploreNext(travel: Travel): Travel =
+  private def exploreNext(travel: Travel): Travel =
     travel.remainingInput.keys.map(c => findNext(c, travel)).maxBy(t => t.traveled)
 
-  def findNext(nextC: Char, travel: Travel): Travel = {
-    val newppos = pattern.drop(travel.ppos + 1).find { case (c, i) => c == nextC }.get._2
+  private def findNext(nextC: Char, travel: Travel): Travel = {
+    val newppos = pattern.drop(travel.ppos + 1).find { case (c, _) => c == nextC }.get._2
     val nextremaining = travel.remainingInput.updatedWith(nextC) { e =>
       e.map(v => v - 1).filter(_ > 0)
     }
@@ -62,7 +64,7 @@ private object Day2Problem2 extends Day2Base {
   override def run(inputFile: List[String]): String = {
     val input = parseInput(inputFile).toVector
 
-    val initialRemaining = input.groupMapReduce(c => c)(_ => 1)((a, b) => a + b)
+    val initialRemaining = input.toList.groupAndCount()
     val travel           = Travel(0, 0, initialRemaining)
     val finalTrave = exploreAll(travel)
     finalTrave.toString
