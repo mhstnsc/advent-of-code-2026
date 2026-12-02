@@ -1,76 +1,70 @@
+import Day2Problem1.pattern
 import common.InputSyntax.InputSyntax
 import common.{Interval, MainBase}
 
-abstract class Day2Base extends MainBase(2) {}
+abstract class Day2Base extends MainBase(2) {
+
+  val pattern     = "roygbvroygbv".toVector.zipWithIndex
+  val patternSize = 6
+
+}
 
 private object Day2Problem1 extends Day2Base {
-  def parseInput(value: List[String]): List[(Long, Long)] =
-    value.head.split(",").toList.map { range =>
-      val rangeValues = range.split("-")
-      (rangeValues.head.toLong, rangeValues.last.toLong)
-    }
+  def parseInput(value: List[String]): List[Char] =
+    value.head.toList
+
+  case class Travel(ppos: Int, traveled: Int)
+
+  def findNext(nextC: Char, travel: Travel): Travel = {
+    val newppos = pattern.drop(travel.ppos + 1).find { case (c, i) => c == nextC }.get._2
+
+    val r = Travel(newppos % patternSize, travel.traveled + newppos - travel.ppos)
+    println(r.toString)
+    return r
+  }
 
   override def run(inputFile: List[String]): String = {
-    val input = parseInput(inputFile)
+    val input = parseInput(inputFile).toVector
 
-    val kept = input.flatMap{
-      v => Range.inclusive(0, (v._2 - v._1).toInt).map(v2 => (v._1, v2))
-    }.flatMap {
-      case (root, increment) =>
-        val value = root + increment
-        val numDigits = math.log10(value).toInt + 1
-        val mask = Range(0, numDigits/2).fold(1)((a, _) => a * 10)
-        if(numDigits %2 == 0) {
-          if(value / mask == (value % mask)) {
-            Some(value)
-          } else {
-            None
-          }
-        } else {
-          None
-        }
+    val travel = Travel(0, 0)
+    val finalTrave = input.foldLeft(travel) { case (a, c) =>
+      findNext(c, a)
     }
-
-    kept.sum.toString
+    finalTrave.toString
   }
 }
 
 private object Day2Problem2 extends Day2Base {
-  def parseInput(value: List[String]): List[(Long, Long)] =
-    value.head.split(",").toList.map { range =>
-      val rangeValues = range.split("-")
-      (rangeValues.head.toLong, rangeValues.last.toLong)
+  def parseInput(value: List[String]): List[Char] =
+    value.head.toList
+
+  case class Travel(ppos: Int, traveled: Int, remainingInput: Map[Char, Int])
+
+  def exploreAll(travel: Travel): Travel = {
+    val nextTravel = exploreNext(travel)
+    if(nextTravel.remainingInput.isEmpty) nextTravel
+    else exploreAll(nextTravel)
+  }
+
+  def exploreNext(travel: Travel): Travel =
+    travel.remainingInput.keys.map(c => findNext(c, travel)).maxBy(t => t.traveled)
+
+  def findNext(nextC: Char, travel: Travel): Travel = {
+    val newppos = pattern.drop(travel.ppos + 1).find { case (c, i) => c == nextC }.get._2
+    val nextremaining = travel.remainingInput.updatedWith(nextC) { e =>
+      e.map(v => v - 1).filter(_ > 0)
     }
+    val r = Travel(newppos % 6, travel.traveled + newppos - travel.ppos, nextremaining)
+    println(r.toString)
+    r
+  }
 
   override def run(inputFile: List[String]): String = {
-    val input = parseInput(inputFile)
+    val input = parseInput(inputFile).toVector
 
-    val kept = input.flatMap{
-      v => Range.inclusive(0, (v._2 - v._1).toInt).map(v2 => (v._1, v2))
-    }.flatMap {
-      case (root, increment) =>
-        val value = root + increment
-        val valueStr = value.toString
-        val remaining = Range.inclusive(1, valueStr.length / 2).toList.flatMap {
-          chunkLength =>
-            if (valueStr.length % chunkLength == 0) {
-              val repeatedStr = valueStr.take(chunkLength) * (valueStr.length / chunkLength)
-              if(repeatedStr == valueStr) {
-                Some(valueStr)
-              } else {
-                None
-              }
-            } else {
-              None
-            }
-        }
-        if(remaining.isEmpty) {
-          None
-        } else {
-          Some(value)
-        }
-    }
-
-    kept.sum.toString
+    val initialRemaining = input.groupMapReduce(c => c)(_ => 1)((a, b) => a + b)
+    val travel           = Travel(0, 0, initialRemaining)
+    val finalTrave = exploreAll(travel)
+    finalTrave.toString
   }
 }
