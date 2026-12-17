@@ -30,7 +30,7 @@ object Bfs {
       next: Candidate => List[Candidate]
   ): HistoryStore =
     if (explorationQueue.isEmpty) {
-      throw new Exception("We did not reach destination")
+      historyStore
     } else {
       val current        = explorationQueue.head
       val updatedHistory = record(current, historyStore)

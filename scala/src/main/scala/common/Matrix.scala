@@ -216,6 +216,13 @@ case class Matrix[T](data: Vector[Vector[T]]) {
       moreColumns.prepended(newLine).appended(newLine)
     })
 
+  def shrink(): Matrix[T] =
+    new Matrix({
+      data.slice(1, numLines() - 1).map {
+        l => l.slice(1, numCols() - 1)
+      }
+    })
+
   def mkString(
       sep: String,
       renderer: (T, Point[Int]) => String = (v, _) => v.toString,
