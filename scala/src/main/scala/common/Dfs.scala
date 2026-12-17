@@ -1,34 +1,37 @@
-//package common
-//
-//object Dfs {
-//  trait Node[NODEID] {
-//    def children(): List[Node[NODEID]]
-//    def id(): NODEID
-//  }
-//
-//  def dfs[MYNODE <: Node[NODEID], NODEID, STATE](
-//      root: MYNODE,
-//      state: STATE,
-//      newState: (STATE, MYNODE) => STATE
-//  ): STATE = {
-//
-//    case class InternalState(visited: Set[NODEID] = Set(), explorationQueue: List[NODEID] = Nil)
-//
-//    def internalDs(current: MYNODE, state: STATE, internalState: InternalState): STATE = {
-//      internalState.explorationQueue.headOption
-//        .map {
-//          e =>
-//
-//        }.getOrElse(state)
-//      )
-//    }
-//
-//    val children             = root.children().filterNot(c => visited.contains(c.id())).asInstanceOf[List[MYNODE]]
-//
-//    val myState = newState(state, root)
-//
-//    children.foldLeft(state) { case (existingState, c) =>
-//      dfs(c, myState, newState)
-//    }
-//  }
-//}
+package common
+
+object Dfs {
+  def dfs[Node, History](
+    isSolution: (Node, History) -> Boolean,
+    children: Node -> List[Node],
+    record: (Node, History) -> History,
+    history: History): History = {
+
+    case class ExploreCandidate(
+      node: Node, 
+      h: History
+    )
+    
+    case class State {
+      toExplore: List[ExploreCandidate],
+      visited: Set[Node],
+    }
+    
+    @tailrec
+    def impl(state: State): State = {
+      if(state.toExplore.isEmpty()) state
+      else {
+        val c = state.toExplore.head
+        if(isSolution(c.node, c.history)) {
+          c.h
+        }
+        else {
+          val next = children(c.node).filter(v => !state.visited.contains(v))
+          impl(State(state.toExplore.drop(1).prepend(next), state.visited + c.node, record(c.node,c.h)))
+        }
+      }
+    }
+
+    impl(State(List.empty, Set.empty)).history
+  }
+}
